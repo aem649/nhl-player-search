@@ -2,3 +2,24 @@
 Programming in Python project.
 
 App that allows the user to input certain NHL player statistical parameters (ie. Forwards with 30+ goals, Goalies with Save Pct over .900, etc.) and be presented with a list of potential trade targets according to their contract efficiency.
+
+## Setup
+
+Clone repo from Github
+
+Navigate to the repo
+
+cd ~/Desktop/nhl-player-search    (if in desktop)
+
+Create virtual environment
+
+conda create -n software-dev-env python=3.11
+
+Activate virtual environment
+
+conda activate software-dev-env
+
+Install package dependencies
+
+pip install -r requirements.txt
+
