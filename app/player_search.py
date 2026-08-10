@@ -4,6 +4,9 @@ import pandas as pd
 import re
 from nhlpy import NHLClient
 
+if "SSL_CERT_FILE" in os.environ:
+    del os.environ["SSL_CERT_FILE"]
+
 client = NHLClient()
 
 # turn the cap hit into a number we can use
