@@ -25,22 +25,10 @@ pip install -r requirements.txt
 
 ## Usage
 
-Run Contract Scrape tool to first pull contract data from Spotrac
+Run Contract Scrape tool to first pull updated contract data from Spotrac
 
 python -m app.contract_scrape
 
 Run Player Search app to search for players
 
 python -m app.player_search
-
-# if we have the FLASK_APP=web_app env var in the ".env" file:
-flask run
-
-# Mac OS:
-FLASK_APP=web_app flask run
-
-# Windows OS:
-# ... if `export` doesn't work for you, try `set` instead
-# ... or set FLASK_APP variable via ".env" file
-export FLASK_APP=web_app
-flask run
