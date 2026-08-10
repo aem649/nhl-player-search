@@ -32,3 +32,15 @@ python -m app.contract_scrape
 Run Player Search app to search for players
 
 python -m app.player_search
+
+# if we have the FLASK_APP=web_app env var in the ".env" file:
+flask run
+
+# Mac OS:
+FLASK_APP=web_app flask run
+
+# Windows OS:
+# ... if `export` doesn't work for you, try `set` instead
+# ... or set FLASK_APP variable via ".env" file
+export FLASK_APP=web_app
+flask run
