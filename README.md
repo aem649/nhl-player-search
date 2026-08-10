@@ -23,3 +23,12 @@ Install package dependencies
 
 pip install -r requirements.txt
 
+## Usage
+
+Run Contract Scrape tool to first pull contract data from Spotrac
+
+python -m app.contract_scrape
+
+Run Player Search app to search for players
+
+python -m app.player_search
