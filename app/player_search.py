@@ -3,9 +3,12 @@ from bs4 import BeautifulSoup
 import pandas as pd
 import re
 from nhlpy import NHLClient
+import os
 
 if "SSL_CERT_FILE" in os.environ:
     del os.environ["SSL_CERT_FILE"]
+
+df = pd.read_csv('nhl_cap_hits.csv')
 
 client = NHLClient()
 
