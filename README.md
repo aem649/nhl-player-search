@@ -25,7 +25,7 @@ pip install -r requirements.txt
 
 ## Usage
 
-Run Contract Scrape tool to first pull contract data from Spotrac
+Run Contract Scrape tool to first pull updated contract data from Spotrac
 
 python -m app.contract_scrape
 
