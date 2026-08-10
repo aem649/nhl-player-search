@@ -1,0 +1,13 @@
+nhl-api-py
+
+cloudscraper
+
+bs4
+
+pandas
+
+python-dotenv
+
+pytest
+
+flask
