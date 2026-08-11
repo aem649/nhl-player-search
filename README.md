@@ -35,6 +35,8 @@ python -m app.player_search
 
 ## Web App
 
+Work in progress - a simple local version can run on a local server; there are known bugs.
+
 # if we have the FLASK_APP=web_app env var in the ".env" file:
 flask run
 
@@ -46,3 +48,4 @@ FLASK_APP=web_app flask run
 # ... or set FLASK_APP variable via ".env" file
 export FLASK_APP=web_app
 flask run
+
