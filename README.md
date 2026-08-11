@@ -43,6 +43,10 @@ python -m app.player_search
 
 ## Web App
 
+nhl-player-search.onrender.com
+
+OR run on local server:
+
 ### Mac OS:
 FLASK_APP=web_app flask run
 
@@ -55,7 +59,9 @@ export FLASK_APP=web_app
 
 flask run
 
+## Web App Usage
+
 Update contract data by clicking button on top right then select position and stat filters.
 
-Output is sorted by efficiency score.
+Output is sorted by efficiency score to identify undervalued trade targets.
 
