@@ -4,44 +4,171 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NHL Player Search</title>
-    <!-- Import Bootstrap 5 CSS via CDN -->
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-    
-    <div class="container mt-5">
-        <h1 class="mb-4 text-center text-primary">NHL Player Contract & Stat Search</h1>
+
+    <div class="container my-5">
         
-        <!-- Search Form Card -->
+        <!-- Header Section with Title and Update Button -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="text-primary fw-bold m-0">NHL Player Contract & Stat Search</h1>
+                <p class="text-muted m-0">Filter skaters or goalies by on-ice stats and contract value.</p>
+            </div>
+
+            <!-- Live Scraper Trigger Button -->
+            <form method="POST" action="/refresh-data">
+                <button type="submit" class="btn btn-outline-secondary btn-sm" onclick="this.innerHTML='Scraping Spotrac...';">
+                    🔄 Update Contract Data
+                </button>
+            </form>
+        </div>
+
+        <!-- Success / Error Alert Banner from Scraping -->
+        {% if status_msg %}
+            <div class="alert alert-{{ status_type }} alert-dismissible fade show mb-4" role="alert">
+                {{ status_msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endif %}
+
+        <!-- Main Search Form -->
         <div class="card shadow-sm mb-5">
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form method="POST" action="/">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="min_goals" class="form-label fw-bold">Min Goals</label>
-                            <input type="number" class="form-control" id="min_goals" name="min_goals" placeholder="e.g., 35">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="max_cap_hit" class="form-label fw-bold">Max Cap Hit ($)</label>
-                            <input type="number" class="form-control" id="max_cap_hit" name="max_cap_hit" placeholder="e.g., 5000000">
+                    
+                    <!-- Position Filter -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <label for="pos_choice" class="form-label fw-bold">Position</label>
+                            <select class="form-select" id="pos_choice" name="pos_choice" onchange="toggleInputs()">
+                                <option value="ALL" {% if form_data.get('pos_choice') == 'ALL' %}selected{% endif %}>ALL (Skaters)</option>
+                                <option value="F" {% if form_data.get('pos_choice') == 'F' %}selected{% endif %}>Forwards (C / LW / RW)</option>
+                                <option value="D" {% if form_data.get('pos_choice') == 'D' %}selected{% endif %}>Defensemen</option>
+                                <option value="G" {% if form_data.get('pos_choice') == 'G' %}selected{% endif %}>Goalies</option>
+                            </select>
                         </div>
                     </div>
-                    
-                    <div class="mt-4 text-center">
+
+                    <!-- SKATER STAT INPUTS -->
+                    <div id="skater_inputs">
+                        <h6 class="text-uppercase text-secondary fw-bold mb-3">Skater Stats</h6>
+                        
+                        <!-- Goals -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="min_goals" class="form-label fw-bold">Min Goals</label>
+                                <input type="number" class="form-control" id="min_goals" name="min_goals" placeholder="e.g. 20" value="{{ form_data.get('min_goals', '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="max_goals" class="form-label fw-bold">Max Goals</label>
+                                <input type="number" class="form-control" id="max_goals" name="max_goals" placeholder="e.g. 50" value="{{ form_data.get('max_goals', '') }}">
+                            </div>
+                        </div>
+
+                        <!-- Assists -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="min_assists" class="form-label fw-bold">Min Assists</label>
+                                <input type="number" class="form-control" id="min_assists" name="min_assists" placeholder="e.g. 30" value="{{ form_data.get('min_assists', '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="max_assists" class="form-label fw-bold">Max Assists</label>
+                                <input type="number" class="form-control" id="max_assists" name="max_assists" placeholder="e.g. 70" value="{{ form_data.get('max_assists', '') }}">
+                            </div>
+                        </div>
+
+                        <!-- Points -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="min_points" class="form-label fw-bold">Min Points</label>
+                                <input type="number" class="form-control" id="min_points" name="min_points" placeholder="e.g. 50" value="{{ form_data.get('min_points', '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="max_points" class="form-label fw-bold">Max Points</label>
+                                <input type="number" class="form-control" id="max_points" name="max_points" placeholder="e.g. 100" value="{{ form_data.get('max_points', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GOALIE STAT INPUTS -->
+                    <div id="goalie_inputs" style="display: none;">
+                        <h6 class="text-uppercase text-secondary fw-bold mb-3">Goalie Stats</h6>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3">
+                                <label for="min_sv" class="form-label fw-bold">Min SV%</label>
+                                <input type="number" step="0.001" class="form-control" id="min_sv" name="min_sv" placeholder="e.g. 0.910" value="{{ form_data.get('min_sv', '') }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="max_sv" class="form-label fw-bold">Max SV%</label>
+                                <input type="number" step="0.001" class="form-control" id="max_sv" name="max_sv" placeholder="e.g. 0.935" value="{{ form_data.get('max_sv', '') }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="min_gaa" class="form-label fw-bold">Min GAA</label>
+                                <input type="number" step="0.01" class="form-control" id="min_gaa" name="min_gaa" placeholder="e.g. 2.00" value="{{ form_data.get('min_gaa', '') }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="max_gaa" class="form-label fw-bold">Max GAA</label>
+                                <input type="number" step="0.01" class="form-control" id="max_gaa" name="max_gaa" placeholder="e.g. 3.00" value="{{ form_data.get('max_gaa', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CAP HIT INPUTS (Used for all positions) -->
+                    <h6 class="text-uppercase text-secondary fw-bold mb-3 mt-4">Contract Filter</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="min_cap" class="form-label fw-bold">Min Cap Hit ($)</label>
+                            <input type="number" class="form-control" id="min_cap" name="min_cap" placeholder="e.g. 1000000" value="{{ form_data.get('min_cap', '') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="max_cap" class="form-label fw-bold">Max Cap Hit ($)</label>
+                            <input type="number" class="form-control" id="max_cap" name="max_cap" placeholder="e.g. 6000000" value="{{ form_data.get('max_cap', '') }}">
+                        </div>
+                    </div>
+
+                    <div class="text-center">
                         <button type="submit" class="btn btn-primary btn-lg px-5">Search Players</button>
                     </div>
+
                 </form>
             </div>
         </div>
 
-        <!-- Dynamic Results Section -->
+        <!-- Output Table Section -->
         {% if table_html %}
-            <h2 class="mb-3">Results</h2>
+            <h3 class="mb-3 text-secondary">Search Results</h3>
             <div class="table-responsive bg-white shadow-sm rounded p-3 mb-5">
                 {{ table_html | safe }}
             </div>
         {% endif %}
+
     </div>
 
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Dynamic Form Toggle Script -->
+    <script>
+        function toggleInputs() {
+            const posChoice = document.getElementById('pos_choice').value;
+            const skaterInputs = document.getElementById('skater_inputs');
+            const goalieInputs = document.getElementById('goalie_inputs');
+
+            if (posChoice === 'G') {
+                skaterInputs.style.display = 'none';
+                goalieInputs.style.display = 'block';
+            } else {
+                skaterInputs.style.display = 'block';
+                goalieInputs.style.display = 'none';
+            }
+        }
+
+        // Run toggle on page load to match current selection
+        toggleInputs();
+    </script>
 </body>
 </html>
