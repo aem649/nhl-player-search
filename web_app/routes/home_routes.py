@@ -6,6 +6,7 @@ import pandas as pd
 from flask import Blueprint, render_template, request
 from nhlpy import NHLClient
 
+# this was an error I was encountering often - Gemini suggested below fix:
 # Patch SSL cert environment variable issue on Windows
 if "SSL_CERT_FILE" in os.environ:
     del os.environ["SSL_CERT_FILE"]
@@ -15,9 +16,9 @@ client = NHLClient()
 
 df = pd.DataFrame()
 
+#load csv file with cap hits
 
 def load_cap_hits():
-    """Loads the saved CSV file into memory."""
     global df
     try:
         df = pd.read_csv('nhl_cap_hits.csv')
@@ -25,12 +26,13 @@ def load_cap_hits():
         df = pd.DataFrame(columns=['player_name', 'cap_hit', 'cap_hit_num'])
 
 
-# Load data once when the app starts
+#load data once when the app starts
 load_cap_hits()
 
+#custom function to scrape Spotrac for NHL contract data
+#gemini assisted with usage of cloudscraper and BeautifulSoup to scrape Spotrac
 
 def run_spotrac_scraper():
-    """Scrapes contract data live from Spotrac and saves to CSV."""
     scraper = cloudscraper.create_scraper()
     url = "https://www.spotrac.com/nhl/rankings/player/_/year/2026/sort/cap_total"
 
@@ -62,9 +64,9 @@ def run_spotrac_scraper():
     new_df.to_csv('nhl_cap_hits.csv', index=False)
     return new_df
 
+#custom function to change cap hits to float 
 
 def parse_cap_hit(cap_val):
-    """Translates raw cap hit strings into float values."""
     if pd.isna(cap_val) or cap_val == "Free Agent":
         return None
     clean_str = re.sub(r'[^\d.]', '', str(cap_val))
@@ -74,9 +76,9 @@ def parse_cap_hit(cap_val):
     except ValueError:
         return None
 
+#custom function to change inputs to floats unless no entry
 
 def parse_stat_input(form_val):
-    """Helper to convert web form inputs into numbers or None if left blank."""
     if form_val is None or form_val.strip() == "":
         return None
     try:
@@ -85,9 +87,11 @@ def parse_stat_input(form_val):
         return None
 
 
+
+#button to update contract data from Spotrac
+
 @home_routes.route('/refresh-data', methods=['POST'])
 def refresh_data():
-    """Route triggered by clicking 'Update Contract Data'."""
     global df
     try:
         df = run_spotrac_scraper()
@@ -115,7 +119,7 @@ def home():
         form_data = request.form
         processed_players = []
 
-        # ==================== GOALIE BRANCH ====================
+        # GOALIE FILTERING
         if pos_choice == 'G':
             min_sv = parse_stat_input(request.form.get('min_sv'))
             max_sv = parse_stat_input(request.form.get('max_sv'))
@@ -169,7 +173,7 @@ def home():
                     '_score': value_score
                 })
 
-        # ==================== SKATER BRANCH (F, D, ALL) ====================
+        # SKATER FILTERING (f or d)
         else:
             min_goals = parse_stat_input(request.form.get('min_goals'))
             max_goals = parse_stat_input(request.form.get('max_goals'))
@@ -233,7 +237,7 @@ def home():
                     '_score': value_score
                 })
 
-        # Sort results by Efficiency Score
+        #sort output by efficiency score
         processed_players.sort(key=lambda x: x['_score'], reverse=True)
 
         for p in processed_players:
@@ -246,6 +250,6 @@ def home():
                 index=False
             )
         else:
-            table_html = "<div class='alert alert-warning text-center fw-bold'>No players found matching those constraints.</div>"
+            table_html = "<div class='alert alert-warning text-center fw-bold'>No players found matching those filters.</div>"
 
     return render_template('index.html', table_html=table_html, form_data=form_data)
