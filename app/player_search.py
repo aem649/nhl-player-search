@@ -1,9 +1,13 @@
+#AI assisted with use of cloudscraper and beautifulsoup
+
 import cloudscraper
 from bs4 import BeautifulSoup
 import pandas as pd
 import re
 from nhlpy import NHLClient
 import os
+
+#AI assisted with this section to fix SSL_CERT_FILE error on Windows
 
 if "SSL_CERT_FILE" in os.environ:
     del os.environ["SSL_CERT_FILE"]
@@ -37,7 +41,7 @@ def get_stat_input(prompt_text):
         return None
 
 print("NHL PLAYER CONTRACT & STAT SEARCH")
-print("(Press Enter to skip any constraint)\n")
+print("(Press Enter to skip any filter)\n")
 
 # position filter
 pos_choice = input("Filter by position (F = Forward [C/LW/RW], D = Defenseman, ALL = Any): ").strip().upper()
@@ -124,7 +128,7 @@ for p in stats:
 # sort by Efficiency Score (or Points)
 processed_players.sort(key=lambda x: x['value_score'], reverse=True)
 
-# 6. Display Output (Top 10)
+# display output (Top 10)
 top_10 = processed_players[:10]
 
 print(f"MATCHING PLAYERS ({len(processed_players)} found, showing top {len(top_10)})\n")

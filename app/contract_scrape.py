@@ -1,3 +1,4 @@
+#AI assisted with use of cloudscraper and beautifulsoup
 #cloudscraper is to prevent spotrac from denying access via python
 #beautifulsoup allows us to read the data on Spotrac
 #re is python's regular expressions library
